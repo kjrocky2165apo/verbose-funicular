@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Component X — Справочник категорий комплектующих (Рис. 3.16)</title>
+<style>
+  /* ===== Палитра Component X ===== */
+  :root{
+    --bg:#F7F8FA;
+    --surface:#FFFFFF;
+    --text:#111827;
+    --muted:#6B7280;
+    --border:#E5E7EB;
+    --accent:#76FF03;
+    --accent-active:#64DD17;
+    --inactive:#9CA3AF;
+    --success:#2E7D32;
+    --success-bg:#ECFDF3;
+    --warning:#F59E0B;
+    --error:#D32F2F;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#E5E7EB;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;align-items:flex-start;
+    padding:24px;
+  }
+
+  /* ===== Фрейм 1440×900 ===== */
+  .frame{
+    width:1440px;height:900px;
+    background:var(--bg);
+    display:grid;
+    grid-template-columns:260px 1fr;
+    overflow:hidden;
+  }
+
+  /* ===== Боковая панель ===== */
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    padding:24px 16px;
+  }
+  .logo{
+    padding:0 8px 4px 8px;
+  }
+  .logo .name{
+    font-size:22px;font-weight:700;letter-spacing:-0.2px;
+    color:var(--text);
+  }
+  .logo .name .x{color:var(--accent)}
+  .logo .sub{
+    margin-top:4px;font-size:12px;color:var(--muted);
+  }
+
+  .nav{margin-top:24px;display:flex;flex-direction:column;gap:2px}
+  .nav-item{
+    position:relative;
+    display:flex;align-items:center;gap:12px;
+    height:42px;padding:0 12px;border-radius:10px;
+    color:var(--muted);font-size:14px;font-weight:500;
+    cursor:default;
+  }
+  .nav-item svg{flex:0 0 18px;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .nav-item.active{
+    background:var(--bg);
+    color:var(--text);
+  }
+  .nav-item.active::before{
+    content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;
+    background:var(--accent);
+  }
+
+  /* ===== Основная область ===== */
+  .main{display:flex;flex-direction:column;min-width:0}
+
+  /* ===== Шапка ===== */
+  .topbar{
+    height:72px;background:var(--surface);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 32px;
+  }
+  .topbar h1{
+    font-size:24px;font-weight:700;color:var(--text);letter-spacing:-0.2px;
+  }
+  .topbar .sub{font-size:14px;color:var(--muted);margin-top:2px}
+  .user{
+    display:flex;align-items:center;gap:12px;
+  }
+  .user .avatar{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--bg);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--muted);
+  }
+  .user .who .name{font-size:14px;font-weight:600;color:var(--text);line-height:1.2}
+  .user .who .role{font-size:12px;color:var(--muted);margin-top:2px}
+
+  /* ===== Контент ===== */
+  .content{
+    padding:24px 32px;
+    display:grid;
+    grid-template-columns:1fr 320px;
+    gap:24px;
+    min-height:0;
+  }
+  .col-left{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+  /* ===== Карточки ===== */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+  }
+
+  /* ===== Панель действий ===== */
+  .actions{
+    padding:16px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .search{
+    position:relative;width:360px;
+  }
+  .search input{
+    width:100%;height:44px;border:1px solid var(--border);border-radius:12px;
+    background:var(--surface);
+    padding:0 14px 0 42px;font-size:14px;color:var(--text);outline:none;
+  }
+  .search input::placeholder{color:var(--muted)}
+  .search svg{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:18px;height:18px;stroke:var(--inactive);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .filter{
+    height:44px;border:1px solid var(--border);border-radius:12px;
+    background:var(--surface);padding:0 14px;
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:14px;color:var(--text);
+  }
+  .filter .label{color:var(--muted)}
+  .filter svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .spacer{flex:1}
+  .btn-primary{
+    height:44px;border-radius:12px;border:0;
+    background:var(--accent);color:var(--text);
+    font-size:14px;font-weight:600;
+    padding:0 18px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  }
+  .btn-primary svg{width:16px;height:16px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ===== Заголовок таблицы ===== */
+  .table-card{display:flex;flex-direction:column;overflow:hidden}
+  .table-head{
+    padding:16px 20px;display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--border);
+  }
+  .table-head h2{font-size:18px;font-weight:700;color:var(--text)}
+  .table-head .count{font-size:13px;color:var(--muted)}
+
+  /* ===== Таблица ===== */
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  thead th{
+    background:var(--bg);
+    text-align:left;
+    font-size:13px;font-weight:600;color:var(--muted);
+    padding:12px 16px;
+    border-bottom:1px solid var(--border);
+    text-transform:none;
+  }
+  thead th:first-child{padding-left:20px}
+  thead th:last-child{padding-right:20px;text-align:right}
+  tbody td{
+    padding:14px 16px;
+    font-size:14px;color:var(--text);
+    border-bottom:1px solid var(--border);
+    vertical-align:middle;
+  }
+  tbody td:first-child{padding-left:20px}
+  tbody td:last-child{padding-right:20px;text-align:right}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr.selected{background:#FBFDF8}
+  .cat-name{font-weight:600;color:var(--text)}
+  .cat-desc{color:var(--muted);font-size:13px;line-height:1.35}
+  .order-cell{color:var(--text);font-variant-numeric:tabular-nums}
+  .date-cell{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+
+  /* колонки */
+  col.col-cat{width:22%}
+  col.col-desc{width:32%}
+  col.col-order{width:8%}
+  col.col-status{width:12%}
+  col.col-date{width:14%}
+  col.col-act{width:12%}
+
+  /* бейдж статуса */
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    height:24px;padding:0 10px;
+    border-radius:999px;
+    font-size:12px;font-weight:600;
+    background:var(--success-bg);color:var(--success);
+  }
+  .badge .dot{width:6px;height:6px;border-radius:50%;background:var(--success)}
+
+  /* действия */
+  .row-actions{display:inline-flex;gap:6px;justify-content:flex-end}
+  .icon-btn{
+    width:30px;height:30px;border-radius:8px;border:1px solid var(--border);
+    background:var(--surface);display:inline-flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .icon-btn svg{width:15px;height:15px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .icon-btn.edit svg{stroke:var(--muted)}
+  .icon-btn.del svg{stroke:var(--error)}
+
+  /* ===== Пагинация ===== */
+  .pagination{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;border-top:1px solid var(--border);
+  }
+  .pagination .info{font-size:13px;color:var(--muted)}
+  .pages{display:flex;gap:6px}
+  .page{
+    min-width:32px;height:32px;padding:0 10px;
+    border:1px solid var(--border);border-radius:8px;background:var(--surface);
+    font-size:13px;color:var(--text);
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .page.active{background:var(--accent);border-color:var(--accent);color:var(--text);font-weight:600}
+  .page.disabled{color:var(--inactive)}
+
+  /* ===== Боковая карточка параметров ===== */
+  .side-card{padding:20px;display:flex;flex-direction:column;gap:14px;align-self:start}
+  .side-card h3{font-size:16px;font-weight:700;color:var(--text)}
+  .side-card .hint{font-size:13px;color:var(--muted);margin-top:-8px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.2px}
+  .field .value-input{
+    height:40px;border:1px solid var(--border);border-radius:10px;
+    background:var(--surface);padding:0 12px;
+    font-size:14px;color:var(--text);display:flex;align-items:center;
+  }
+  .field textarea.value-input{
+    height:auto;min-height:64px;padding:10px 12px;line-height:1.4;
+    resize:none;font-family:inherit;
+  }
+  .field .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .side-actions{display:flex;gap:8px;margin-top:4px}
+  .btn-secondary{
+    flex:1;height:40px;border-radius:10px;
+    background:var(--surface);border:1px solid var(--border);
+    color:var(--text);font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .btn-primary.sm{height:40px;border-radius:10px;font-size:13px;flex:1}
+
+</style>
+</head>
+<body>
+
+<div class="frame" role="img" aria-label="Component X — Справочник категорий комплектующих">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="name">Component<span class="x">X</span></div>
+      <div class="sub">Административная панель</div>
+    </div>
+
+    <nav class="nav">
+      <!-- Панель управления -->
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Панель управления</span>
+      </div>
+      <!-- Категории (АКТИВЕН) -->
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v11H3z"/><path d="M3 10h18"/></svg>
+        <span>Категории</span>
+      </div>
+      <!-- Комплектующие -->
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+        <span>Комплектующие</span>
+      </div>
+      <!-- Характеристики -->
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M4 6h12"/><path d="M4 12h16"/><path d="M4 18h8"/><circle cx="18" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>
+        <span>Характеристики</span>
+      </div>
+      <!-- Правила совместимости -->
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M9 7H6a3 3 0 0 0 0 6h3"/><path d="M15 17h3a3 3 0 0 0 0-6h-3"/><path d="M8 10h8"/></svg>
+        <span>Правила совместимости</span>
+      </div>
+      <!-- Подборки пользователей -->
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h16"/><path d="M18 10l3 2-3 2z"/></svg>
+        <span>Подборки пользователей</span>
+      </div>
+      <!-- Аналитика -->
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M12 16V8"/><path d="M16 16v-3"/></svg>
+        <span>Аналитика</span>
+      </div>
+      <!-- Пользователи -->
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15 20c0-2.3 1.6-4 3.5-4S22 17.7 22 20"/></svg>
+        <span>Пользователи</span>
+      </div>
+      <!-- Настройки -->
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span>Настройки</span>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <section class="main">
+
+    <!-- Шапка -->
+    <header class="topbar">
+      <div>
+        <h1>Справочник категорий комплектующих</h1>
+        <div class="sub">Управление категориями товаров, отображаемыми в каталоге</div>
+      </div>
+      <div class="user">
+        <div class="who" style="text-align:right">
+          <div class="name">Администратор</div>
+          <div class="role">Роль: администратор</div>
+        </div>
+        <div class="avatar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Контент -->
+    <div class="content">
+
+      <div class="col-left">
+
+        <!-- Панель действий -->
+        <div class="card actions">
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="text" placeholder="Поиск категории" />
+          </div>
+          <div class="filter">
+            <span class="label">Статус:</span>
+            <span>все</span>
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn-primary">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Добавить категорию
+          </button>
+        </div>
+
+        <!-- Карточка таблицы -->
+        <div class="card table-card">
+          <div class="table-head">
+            <h2>Категории каталога</h2>
+            <div class="count">8 записей</div>
+          </div>
+
+          <table>
+            <colgroup>
+              <col class="col-cat"/>
+              <col class="col-desc"/>
+              <col class="col-order"/>
+              <col class="col-status"/>
+              <col class="col-date"/>
+              <col class="col-act"/>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Категория</th>
+                <th>Описание</th>
+                <th>Порядок</th>
+                <th>Статус</th>
+                <th>Дата изменения</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="selected">
+                <td class="cat-name">Процессоры</td>
+                <td class="cat-desc">Центральные процессоры для сборки ПК</td>
+                <td class="order-cell">1</td>
+                <td><span class="badge"><span class="dot"></span>Активна</span></td>
+                <td class="date-cell">12.05.2026</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn edit" title="Редактировать"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+                    <button class="icon-btn del" title="Отключить"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="cat-name">Материнские платы</td>
+                <td class="cat-desc">Платы для установки процессора и компонентов</td>
+                <td class="order-cell">2</td>
+                <td><span class="badge"><span class="dot"></span>Активна</span></td>
+                <td class="date-cell">10.05.2026</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn edit"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+                    <button class="icon-btn del"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="cat-name">Видеокарты</td>
+                <td class="cat-desc">Графические адаптеры для обработки изображения</td>
+                <td class="order-cell">3</td>
+                <td><span class="badge"><span class="dot"></span>Активна</span></td>
+                <td class="date-cell">08.05.2026</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn edit"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+                    <button class="icon-btn del"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="cat-name">Оперативная память</td>
+                <td class="cat-desc">Модули памяти для персонального компьютера</td>
+                <td class="order-cell">4</td>
+                <td><span class="badge"><span class="dot"></span>Активна</span></td>
+                <td class="date-cell">05.05.2026</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn edit"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+                    <button class="icon-btn del"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="cat-name">Накопители</td>
+                <td class="cat-desc">SSD и другие устройства хранения данных</td>
+                <td class="order-cell">5</td>
+                <td><span class="badge"><span class="dot"></span>Активна</span></td>
+                <td class="date-cell">02.05.2026</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn edit"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+                    <button class="icon-btn del"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="cat-name">Блоки питания</td>
+                <td class="cat-desc">Источники питания для конфигурации ПК</td>
+                <td class="order-cell">6</td>
+                <td><span class="badge"><span class="dot"></span>Активна</span></td>
+                <td class="date-cell">28.04.2026</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn edit"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+                    <button class="icon-btn del"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="cat-name">Корпуса</td>
+                <td class="cat-desc">Корпуса для размещения комплектующих</td>
+                <td class="order-cell">7</td>
+                <td><span class="badge"><span class="dot"></span>Активна</span></td>
+                <td class="date-cell">25.04.2026</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn edit"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+                    <button class="icon-btn del"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="cat-name">Системы охлаждения</td>
+                <td class="cat-desc">Кулеры и системы охлаждения</td>
+                <td class="order-cell">8</td>
+                <td><span class="badge"><span class="dot"></span>Активна</span></td>
+                <td class="date-cell">20.04.2026</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn edit"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+                    <button class="icon-btn del"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Пагинация -->
+          <div class="pagination">
+            <div class="info">Показано 1–8 из 8</div>
+            <div class="pages">
+              <div class="page disabled">‹</div>
+              <div class="page active">1</div>
+              <div class="page disabled">›</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================== БОКОВАЯ КАРТОЧКА ===================== -->
+      <aside class="card side-card">
+        <div>
+          <h3>Параметры выбранной категории</h3>
+        </div>
+        <div class="hint">Категория «Процессоры»</div>
+
+        <div class="field">
+          <label>Наименование</label>
+          <div class="value-input">Процессоры</div>
+        </div>
+
+        <div class="field">
+          <label>Описание</label>
+          <div class="value-input" style="height:auto;min-height:64px;padding:10px 12px;line-height:1.4;align-items:flex-start">
+            Центральные процессоры для сборки ПК
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="row2">
+            <div>
+              <label>Порядок отображения</label>
+              <div class="value-input">1</div>
+            </div>
+            <div>
+              <label>Статус</label>
+              <div class="value-input">
+                <span class="badge"><span class="dot"></span>Активна</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-actions">
+          <button class="btn-secondary">Отмена</button>
+          <button class="btn-primary sm">Сохранить</button>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+</div>
+
+</body>
+</html>
